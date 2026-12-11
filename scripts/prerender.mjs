@@ -1,13 +1,15 @@
-// Post-build: genera HTML estático por ruta (/, /projects/<slug>, 404), sitemap.xml.
-// Cada HTML lleva sus propios metadatos, JSON-LD y un resumen del contenido real
-// para que los buscadores y bots sin JavaScript vean algo útil. React lo reemplaza al montar.
-import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
+// Post-build: genera HTML estático por ruta (/, /projects/<slug>, /terms, /privacy, 404) y sitemap.xml.
+// Las páginas legales se escriben como dist/terms.html y dist/privacy.html (no como
+// terms/index.html): Cloudflare Pages responde 200 en /terms y /privacy, sin 308 a la barra final.
+// El texto legal va visible en el HTML para que el crawler de TikTok lo lea sin JavaScript.
+import { readFile, writeFile, mkdir, readdir, stat } from 'node:fs/promises'
 import { execSync } from 'node:child_process'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  homeMeta, projectMeta, notFoundMeta, homeJsonLd, projectJsonLd,
+  homeMeta, projectMeta, notFoundMeta, homeJsonLd, projectJsonLd, legalMeta, legalJsonLd,
 } from '../src/seo/meta.js'
+import { legalStaticPageHtml, missingLegalPhrases } from '../src/legal/documents.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -31,7 +33,7 @@ function headBlock(meta, jsonLd) {
   return [
     `    <title>${esc(meta.title)}</title>`,
     `    <meta name="description" content="${esc(meta.description)}" />`,
-    `    <meta name="keywords" content="${esc(seo.keywords)}" />`,
+    `    <meta name="keywords" content="${esc(meta.keywords || seo.keywords)}" />`,
     `    <meta name="author" content="${esc(seo.personName)}" />`,
     `    <meta name="robots" content="${meta.robots}" />`,
     `    <link rel="canonical" href="${meta.url}" />`,
@@ -83,11 +85,26 @@ function projectBody(p) {
   return `<div style="${hiddenStyle}"><main><p><a href="/">${esc(es.nav.home)}</a></p><h1>${esc(p.title)}</h1><p>${esc(p.description)}</p><p>${esc(p.tech.join(', '))}</p><ul>${links}</ul></main></div>`
 }
 
-function render(meta, jsonLd, body) {
+function render(meta, jsonLd, body, options = {}) {
+  const { lang = 'es-DO', dark = false } = options
   let html = stripHead(template)
+  if (!/<html\b[^>]*>/.test(html)) throw new Error('prerender: falta la etiqueta <html>')
+  html = html.replace(/<html\b[^>]*>/, `<html lang="${lang}"${dark ? ' class="dark"' : ''}>`)
   html = html.replace('</head>', `${headBlock(meta, jsonLd)}\n  </head>`)
-  html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`)
+  const rootMarkup = '<div id="root"></div>'
+  if (!html.includes(rootMarkup)) throw new Error('prerender: falta <div id="root"></div>')
+  html = html.replace(rootMarkup, `<div id="root">${body}</div>`)
   return html
+}
+
+const exists = async (path) => {
+  try {
+    await stat(path)
+    return true
+  } catch (error) {
+    if (error.code === 'ENOENT') return false
+    throw error
+  }
 }
 
 const write = async (rel, content) => {
@@ -99,6 +116,27 @@ const write = async (rel, content) => {
 await write('index.html', render(homeMeta(seo, 'es'), homeJsonLd(seo, es.services.items, projects), homeBody()))
 for (const p of projects) {
   await write(`projects/${p.slug}/index.html`, render(projectMeta(seo, p), projectJsonLd(seo, p), projectBody(p)))
+}
+
+// Archivos planos a propósito. dist/terms/index.html haría que /terms responda 308 hacia /terms/.
+for (const [id, page] of Object.entries(seo.legal)) {
+  if (page.path !== `/${id}` || page.file !== `${id}.html` || page.file.includes('/')) {
+    throw new Error(`La ruta legal "${id}" debe publicarse en /${id} como dist/${id}.html, no como ${id}/index.html`)
+  }
+  const meta = legalMeta(seo, id)
+  if (meta.robots !== 'index,follow') throw new Error(`/${id} debe usar robots index,follow`)
+  if (meta.url !== `${seo.siteUrl}${page.path}`) throw new Error(`Canonical inesperado para /${id}`)
+  if (meta.description.length > 160) throw new Error(`Descripción de /${id} supera 160 caracteres`)
+  const html = render(meta, legalJsonLd(seo, id), legalStaticPageHtml(id), { lang: 'en', dark: true })
+  const missing = missingLegalPhrases(id, html)
+  if (missing.length) throw new Error(`/${id} perdió cobertura legal: ${missing.join(' | ')}`)
+  if (html.includes('clip:rect') || html.includes('width:1px')) {
+    throw new Error(`/${id} debe incluir el texto legal visible, no recortado`)
+  }
+  if (!html.includes('lang="en"') || !html.includes('<h1>')) {
+    throw new Error(`/${id} debe quedar en inglés y con su encabezado`)
+  }
+  await write(page.file, html)
 }
 // Cloudflare Pages sirve 404.html con estado 404 para rutas inexistentes (sin regla SPA en _redirects).
 await write('404.html', render(notFoundMeta(seo), null, ''))
@@ -112,6 +150,7 @@ lastmod ||= new Date().toISOString().slice(0, 10)
 
 const urls = [
   { loc: seo.siteUrl + '/', priority: '1.0' },
+  ...Object.values(seo.legal).map(page => ({ loc: seo.siteUrl + page.path, priority: '0.4' })),
   ...projects.map(p => ({ loc: `${seo.siteUrl}/projects/${p.slug}`, priority: '0.7' })),
 ]
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -121,4 +160,11 @@ ${urls.map(u => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${lastmod}</last
 `
 await write('sitemap.xml', sitemap)
 
-console.log(`prerender: ${urls.length} rutas + 404.html + sitemap.xml (lastmod ${lastmod})`)
+for (const [id, page] of Object.entries(seo.legal)) {
+  if (!(await exists(join(dist, page.file)))) throw new Error(`No se escribió dist/${page.file}`)
+  if (await exists(join(dist, id, 'index.html'))) {
+    throw new Error(`dist/${id}/index.html no debe existir: Cloudflare Pages redirigiría /${id} a /${id}/ con 308`)
+  }
+}
+
+console.log(`prerender: ${urls.length} rutas + terms.html + privacy.html + 404.html + sitemap.xml (lastmod ${lastmod})`)

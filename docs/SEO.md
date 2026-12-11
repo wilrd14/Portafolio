@@ -8,10 +8,10 @@ Nadie puede garantizar aparecer primero ni "recomendado en cada búsqueda". Lo t
 |------|---------|
 | `index.html` | Título y descripción en español con keywords reales (desarrollador web, Santo Domingo, República Dominicana, React, tiendas online), canonical, `lang="es-DO"`, robots, Open Graph, Twitter Cards, `og-image.png` (1200x630, ya existía), manifest y favicons. |
 | Metadatos por ruta | `src/seo/` (`seo.json`, `meta.js`, `useSeo.js`). El mismo código genera los metadatos en el build y los actualiza en el navegador al navegar. Se quitó `react-helmet-async`. |
-| Prerender | `scripts/prerender.mjs` corre tras `vite build` y genera `dist/index.html`, `dist/projects/<slug>/index.html` (7 proyectos) y `dist/404.html`, cada uno con su title, description, canonical, OG/Twitter, JSON-LD y un resumen del contenido real en el HTML (encabezados y enlaces). React lo reemplaza al cargar. |
+| Prerender | `scripts/prerender.mjs` corre tras `vite build` y genera `dist/index.html`, `dist/projects/<slug>/index.html` (7 proyectos), `dist/terms.html`, `dist/privacy.html` y `dist/404.html`. Home y proyectos llevan un resumen del contenido. Terms y Privacy llevan el texto legal completo en inglés, visible en el HTML (sin recorte de 1 px) para que un crawler lo lea sin JavaScript. Esos dos archivos son planos a propósito: `terms/index.html` haría que Cloudflare Pages responda 308 de `/terms` a `/terms/`. |
 | JSON-LD | Home: `WebSite`, `Person`, `ProfessionalService` (areaServed RD y Santo Domingo, servicios como `OfferCatalog`, `sameAs` con GitHub y LinkedIn) e `ItemList` de proyectos. Cada proyecto: `SoftwareApplication` + `BreadcrumbList`. Solo datos que ya existían en el repo. |
 | 404 real | Se eliminó `_redirects` (`/* /index.html 200`). Cloudflare Pages ahora responde 404 con `404.html` (`noindex`) a rutas inexistentes. Nuevo `pages/NotFound.jsx` para rutas desconocidas. |
-| `robots.txt` y `sitemap.xml` | Robots permite todo, bloquea `/admin/` y apunta al sitemap. El sitemap se genera en cada build con las rutas reales (home + proyectos de `projects.json`) y `lastmod` de la fecha del último commit. |
+| `robots.txt` y `sitemap.xml` | Robots permite todo, bloquea `/admin/` y apunta al sitemap. El sitemap se genera en cada build con las rutas reales (home, `/terms`, `/privacy` y proyectos de `projects.json`) y `lastmod` de la fecha del último commit. |
 | `/admin` | `noindex` en `public/admin/index.html`, `Disallow` en robots y `X-Robots-Tag` en `_headers`. |
 | Rendimiento | Preload de las fuentes críticas (Space Grotesk 700, Inter 400), `width`/`height`/`loading="lazy"`/`decoding="async"` en imágenes, alts descriptivos. |
 | Accesibilidad/SEO | Un solo `h1` por página (en la home incluye "desarrollador web en Santo Domingo" como texto solo para lectores), jerarquía h1 > h2 > h3, y `<html lang>` cambia a `es-DO`/`en` según el idioma activo. |
@@ -22,7 +22,7 @@ Notas técnicas y límites:
 - El idioma EN comparte URL con ES (se cambia con un botón y `localStorage`), así que **no hay hreflang**: Google indexa la versión en español. Si quieres posicionar en inglés, haría falta `/en/` con URLs propias.
 - Las descripciones de proyectos solo existen en español.
 - Cloudflare Pages debe ejecutar `npm run build` (no solo `vite build`) para que corra el prerender. Verifica el comando de build en el proyecto `portfolio`.
-- El contenido prerenderizado está oculto visualmente (clip de 1px) y coincide con lo que renderiza la app. No es hidden text engañoso, pero no sustituye al contenido visible: Google ejecuta el JS.
+- El contenido prerenderizado de la home y de los proyectos está oculto visualmente (clip de 1px) y coincide con lo que renderiza la app. No es hidden text engañoso, pero no sustituye al contenido visible: Google ejecuta el JS. `/terms` y `/privacy` son la excepción: el HTML estático incluye el texto legal completo y legible, porque el crawler de TikTok no debe depender de JavaScript.
 - El sitemap no incluye `priority`/`changefreq` útiles para Google; `lastmod` es la fecha del último commit global.
 
 ## Pasos que SOLO puedes hacer tú
@@ -34,7 +34,7 @@ Notas técnicas y límites:
 4. Alternativa (propiedad "Prefijo de URL" `https://wilrd14.dev/`): añade `<meta name="google-site-verification" content="CODIGO" />` en el `<head>` de `index.html` (el script de prerender lo conserva en todas las páginas) o sube el archivo HTML de verificación a `public/`.
 
 ### 2. Enviar el sitemap
-Search Console > **Sitemaps** > escribe `sitemap.xml` > Enviar. Debe decir "Correcto" con 8 URLs. Tras desplegar, comprueba que https://wilrd14.dev/sitemap.xml y https://wilrd14.dev/robots.txt cargan.
+Search Console > **Sitemaps** > escribe `sitemap.xml` > Enviar. Debe decir "Correcto" con 10 URLs (home, terms, privacy y 7 proyectos). Tras desplegar, comprueba que https://wilrd14.dev/sitemap.xml, https://wilrd14.dev/terms y https://wilrd14.dev/privacy cargan con 200 y sin redirección a la barra final.
 
 ### 3. Solicitar indexación
 Search Console > barra superior "Inspeccionar cualquier URL" > pega `https://wilrd14.dev/` > "Solicitar indexación". Repite con `https://wilrd14.dev/projects/wtech-store` y los demás proyectos. Hay un cupo diario pequeño; no hace falta repetirlo.
@@ -75,4 +75,4 @@ Google posiciona páginas, no promesas. Lo que más ayudaría: una página o sec
 npm run build      # vite build + prerender + sitemap
 npm run preview    # revisa dist/ en http://localhost:4173
 ```
-Revisa `dist/projects/jarvis/index.html` (title, canonical, JSON-LD), `dist/sitemap.xml` y `dist/404.html`.
+Revisa `dist/projects/jarvis/index.html` (title, canonical, JSON-LD), `dist/terms.html`, `dist/privacy.html`, `dist/sitemap.xml` y `dist/404.html`. No debe existir `dist/terms/index.html` ni `dist/privacy/index.html`.

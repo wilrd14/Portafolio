@@ -1,6 +1,12 @@
+import { Link, useLocation } from 'react-router-dom'
 import { GithubIcon, LinkedinIcon } from '../ui/BrandIcons'
 import { useLanguage } from '../../context/LanguageContext'
 import { cn } from '../../utils/cn'
+
+const legalLinks = [
+  { to: '/terms', label: 'Terms of Service' },
+  { to: '/privacy', label: 'Privacy Policy' },
+]
 
 const socialLinks = [
   {
@@ -17,6 +23,7 @@ const socialLinks = [
 
 export default function Footer() {
   const { t } = useLanguage()
+  const { pathname } = useLocation()
 
   return (
     <footer
@@ -37,6 +44,23 @@ export default function Footer() {
             <p className="text-xs text-text-secondary/60 dark:text-dark-text-secondary/60 mt-1">
               {t('footer.builtWith') || 'Built with React + Tailwind CSS'}
             </p>
+            <nav aria-label="Legal" className="mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
+              {legalLinks.map(({ to, label }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  aria-current={pathname === to ? 'page' : undefined}
+                  className={cn(
+                    'text-xs hover:text-accent dark:hover:text-dark-accent',
+                    pathname === to
+                      ? 'text-accent dark:text-dark-accent'
+                      : 'text-text-secondary/70 dark:text-dark-text-secondary/70',
+                  )}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
             </div>
           </div>
 

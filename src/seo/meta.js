@@ -25,6 +25,7 @@ export function homeMeta(seo, lang = 'es') {
     robots: 'index,follow,max-image-preview:large',
     ogType: 'website',
     locale: lang === 'en' ? 'en_US' : 'es_DO',
+    keywords: seo.keywords,
   }
 }
 
@@ -38,6 +39,7 @@ export function projectMeta(seo, project) {
     robots: 'index,follow,max-image-preview:large',
     ogType: 'article',
     locale: 'es_DO',
+    keywords: seo.keywords,
   }
 }
 
@@ -51,6 +53,60 @@ export function notFoundMeta(seo) {
     robots: 'noindex,follow',
     ogType: 'website',
     locale: 'es_DO',
+    keywords: seo.keywords,
+  }
+}
+
+// Páginas legales en inglés (Postiz Wilrd14). robots es exactamente index,follow.
+export function legalMeta(seo, id) {
+  const page = seo.legal?.[id]
+  if (!page) throw new Error(`Missing seo.legal.${id}`)
+  return {
+    title: page.title,
+    description: truncate(page.description),
+    url: seo.siteUrl + page.path,
+    image: absUrl(seo, seo.image),
+    imageAlt: page.title,
+    robots: 'index,follow',
+    ogType: 'website',
+    locale: 'en_US',
+    keywords: page.keywords || seo.keywords,
+  }
+}
+
+export function legalJsonLd(seo, id) {
+  const meta = legalMeta(seo, id)
+  const page = seo.legal[id]
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${meta.url}#webpage`,
+        url: meta.url,
+        name: meta.title,
+        description: meta.description,
+        inLanguage: 'en',
+        isPartOf: {
+          '@type': 'WebSite',
+          '@id': `${seo.siteUrl}/#website`,
+          name: seo.siteName,
+          url: seo.siteUrl + '/',
+        },
+        publisher: {
+          '@type': 'Person',
+          name: seo.personName,
+          url: seo.siteUrl + '/',
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: seo.siteUrl + '/' },
+          { '@type': 'ListItem', position: 2, name: page.crumb, item: meta.url },
+        ],
+      },
+    ],
   }
 }
 
