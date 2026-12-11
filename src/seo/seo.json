@@ -34,5 +34,23 @@
       "title": "Williams Villavizar | Web Developer in Santo Domingo, DR",
       "description": "Web developer in Santo Domingo, Dominican Republic. I build React websites, online stores with payments, SaaS, desktop apps and Python and AI automation."
     }
+  },
+  "legal": {
+    "terms": {
+      "path": "/terms",
+      "file": "terms.html",
+      "crumb": "Terms of Service",
+      "title": "Terms of Service | Postiz Wilrd14",
+      "description": "Terms of Service for Postiz Wilrd14, operated by Williams R. Villavizar, covering TikTok Login Kit and the Content Posting API.",
+      "keywords": "Postiz Wilrd14, Terms of Service, TikTok Login Kit, user.info.basic, video.publish, video.upload, Williams R. Villavizar"
+    },
+    "privacy": {
+      "path": "/privacy",
+      "file": "privacy.html",
+      "crumb": "Privacy Policy",
+      "title": "Privacy Policy | Postiz Wilrd14",
+      "description": "Privacy Policy for Postiz Wilrd14. How Williams R. Villavizar stores and deletes TikTok OAuth tokens and profile data, and how to revoke access.",
+      "keywords": "Postiz Wilrd14, Privacy Policy, TikTok, OAuth, user.info.basic, video.publish, video.upload, Williams R. Villavizar"
+    }
   }
 }

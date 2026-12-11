@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 
 const LanguageContext = createContext()
 
@@ -7,7 +8,11 @@ import en from '../locales/en.json'
 
 const translations = { es, en }
 
+// Legal pages stay in English for TikTok review, regardless of the UI language.
+const ENGLISH_PATHS = new Set(['/terms', '/privacy'])
+
 export function LanguageProvider({ children }) {
+  const { pathname } = useLocation()
   const [language, setLanguage] = useState(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('language')
@@ -19,8 +24,10 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     localStorage.setItem('language', language)
-    document.documentElement.lang = language === 'en' ? 'en' : 'es-DO'
-  }, [language])
+    const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+    const english = ENGLISH_PATHS.has(path) || language === 'en'
+    document.documentElement.lang = english ? 'en' : 'es-DO'
+  }, [language, pathname])
 
   const toggleLanguage = () => {
     setLanguage(prev => prev === 'es' ? 'en' : 'es')

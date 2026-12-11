@@ -67,7 +67,7 @@ portfolio/
 │   ├── context/         # ThemeContext, LanguageContext
 │   ├── data/            # projects.json, experience.json, skills.json
 │   ├── locales/         # es.json, en.json
-│   └── pages/           # Home, ProjectDetail
+│   └── pages/           # Home, ProjectDetail, Terms, Privacy
 ├── public/
 │   ├── admin/           # Decap CMS config
 │   ├── images/          # Avatar, project screenshots, icons

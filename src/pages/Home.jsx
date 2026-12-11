@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import Hero from '../components/sections/Hero'
 import About from '../components/sections/About'
 import Skills from '../components/sections/Skills'
@@ -16,7 +18,19 @@ const jsonLd = homeJsonLd(seo, es.services.items, [...projects].sort((a, b) => a
 
 export default function Home() {
   const { language } = useLanguage()
+  const { hash } = useLocation()
   useSeo(homeMeta(seo, language), jsonLd)
+
+  useEffect(() => {
+    if (!hash || hash === '#') return
+    let target = null
+    try {
+      target = document.querySelector(hash)
+    } catch {
+      return
+    }
+    target?.scrollIntoView({ behavior: 'smooth' })
+  }, [hash])
 
   return (
     <>

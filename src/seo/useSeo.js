@@ -13,13 +13,14 @@ function setMeta(attr, key, content) {
 // Actualiza en el <head> los metadatos que el prerender ya dejó en el HTML,
 // para que la navegación del lado del cliente mantenga título, canonical y robots coherentes.
 export default function useSeo(meta, jsonLd) {
-  const { title, description, url, image, imageAlt, robots, ogType, locale } = meta
+  const { title, description, url, image, imageAlt, robots, ogType, locale, keywords } = meta
   const ld = jsonLd ? JSON.stringify(jsonLd) : ''
 
   useEffect(() => {
     document.title = title
     setMeta('name', 'description', description)
     setMeta('name', 'robots', robots)
+    if (keywords) setMeta('name', 'keywords', keywords)
     setMeta('property', 'og:title', title)
     setMeta('property', 'og:description', description)
     setMeta('property', 'og:url', url)
@@ -42,5 +43,5 @@ export default function useSeo(meta, jsonLd) {
 
     const script = document.getElementById('ld-json')
     if (script && ld) script.textContent = ld
-  }, [title, description, url, image, imageAlt, robots, ogType, locale, ld])
+  }, [title, description, url, image, imageAlt, robots, ogType, locale, keywords, ld])
 }
