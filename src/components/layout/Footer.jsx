@@ -42,7 +42,7 @@ export default function Footer() {
               &copy; {new Date().getFullYear()} Williams R. Villavizar.
             </p>
             <p className="text-xs text-text-secondary/60 dark:text-dark-text-secondary/60 mt-1">
-              {t('footer.builtWith') || 'Built with React + Tailwind CSS'}
+              {t('footer.built_with')}
             </p>
             <nav aria-label="Legal" className="mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
               {legalLinks.map(({ to, label }) => (
