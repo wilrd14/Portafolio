@@ -32,7 +32,7 @@
     "description": "SaaS de reservas de citas para negocios de servicios: multi-empleado, pagos con PayPal (incluye depósitos de garantía), recordatorios por email/SMS y planes Basic/Pro.",
     "category": "fullstack",
     "tech": ["Next.js", "Supabase", "TypeScript", "Tailwind CSS", "PayPal"],
-    "image": "/images/projects/agendalo-calendario.jpg",
+    "image": "/images/projects/agendalo-landing.jpg",
     "liveUrl": "",
     "repoUrl": "https://github.com/wilrd14/Agendalo",
     "featured": true,
