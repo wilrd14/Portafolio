@@ -32,7 +32,7 @@
     "description": "SaaS de reservas de citas para negocios de servicios: multi-empleado, pagos con PayPal (incluye depósitos de garantía), recordatorios por email/SMS y planes Basic/Pro.",
     "category": "fullstack",
     "tech": ["Next.js", "Supabase", "TypeScript", "Tailwind CSS", "PayPal"],
-    "image": "/images/projects/agendalo.jpg",
+    "image": "/images/projects/agendalo-calendario.jpg",
     "liveUrl": "",
     "repoUrl": "https://github.com/wilrd14/Agendalo",
     "featured": true,
@@ -45,7 +45,7 @@
     "description": "App de escritorio (Tauri) para cotizar proyectos freelance: formulario dinámico con plantillas por tipo de proyecto, cálculo en vivo y generación de PDF profesional, todo local sin nube.",
     "category": "desktop",
     "tech": ["Tauri", "React", "TypeScript", "Tailwind CSS", "SQLite"],
-    "image": "/images/projects/calculadora-tarifas.png",
+    "image": "/images/projects/calculadora-tarifas-cotizacion.png",
     "liveUrl": "",
     "repoUrl": "https://github.com/wilrd14/Calculadora-Tarifas",
     "featured": true,
@@ -88,5 +88,17 @@
     "repoUrl": "https://github.com/wilrd14/conciliacion-pagos",
     "featured": true,
     "order": 7
+  },
+  {
+    "id": "kortex",
+    "title": "Kortex",
+    "slug": "kortex",
+    "description": "Plataforma para barberías con varias sedes. Centraliza la gestión de equipos, agendas y reservas en línea.",
+    "category": "fullstack",
+    "tech": ["Next.js", "TypeScript", "Supabase", "Drizzle ORM", "Tailwind CSS", "Cloudflare"],
+    "image": "/images/projects/kortex.png",
+    "liveUrl": "https://kortexbarber.com/",
+    "featured": true,
+    "order": 8
   }
 ]
