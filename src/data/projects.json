@@ -100,5 +100,19 @@
     "liveUrl": "https://kortexbarber.com/",
     "featured": true,
     "order": 8
+  },
+  {
+    "id": "sm-dashboard",
+    "title": "SM-Dashboard",
+    "slug": "sm-dashboard",
+    "description": "Panel privado que reúne las métricas de Instagram, Facebook, X, LinkedIn, TikTok y YouTube: compara periodos, muestra la evolución diaria por red, lista las publicaciones con su rendimiento y exporta a CSV. Se sincroniza solo cada pocas horas y solo lee datos. Capturas con datos de ejemplo.",
+    "category": "fullstack",
+    "tech": ["Next.js", "React", "TypeScript", "Tailwind CSS", "PostgreSQL", "Drizzle ORM", "Cloudflare"],
+    "image": "/images/projects/sm-dashboard.png",
+    "images": ["/images/projects/sm-dashboard-claro.png"],
+    "liveUrl": "",
+    "repoUrl": "https://github.com/wilrd14/SM-Dashboard",
+    "featured": true,
+    "order": 9
   }
 ]

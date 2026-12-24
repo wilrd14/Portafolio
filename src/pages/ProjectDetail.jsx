@@ -56,21 +56,24 @@ export default function ProjectDetail() {
         </div>
       </ScrollReveal>
 
-      <ScrollReveal delay={0.2}>
-        <div className="card aspect-video mb-8 overflow-hidden">
-          <img
-            src={project.image}
-            alt={`Captura del proyecto ${project.title}`}
-            width={1280}
-            height={720}
-            decoding="async"
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              e.target.style.display = 'none'
-            }}
-          />
-        </div>
-      </ScrollReveal>
+      {[project.image, ...(project.images ?? [])].map((image, i) => (
+        <ScrollReveal key={image} delay={0.2}>
+          <div className="card aspect-video mb-8 overflow-hidden">
+            <img
+              src={image}
+              alt={`Captura ${i ? `${i + 1} ` : ''}del proyecto ${project.title}`}
+              width={1280}
+              height={720}
+              loading={i ? 'lazy' : undefined}
+              decoding="async"
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                e.target.style.display = 'none'
+              }}
+            />
+          </div>
+        </ScrollReveal>
+      ))}
 
       <ScrollReveal delay={0.3}>
         <div className="flex gap-4">
