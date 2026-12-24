@@ -42,8 +42,8 @@ ${message}
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'Portfolio Contact <onboarding@resend.dev>',
-          to: [env.CONTACT_EMAIL || 'wtech-support@w-tech.uk'],
+          from: 'Portfolio Contact <contact-form@wilrd14.dev>',
+          to: [env.CONTACT_EMAIL],
           subject: `[Portfolio] ${subject || 'New contact'} from ${name}`,
           text: emailBody,
           reply_to: email,

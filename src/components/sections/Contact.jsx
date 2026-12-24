@@ -6,7 +6,7 @@ import ScrollReveal from '../effects/ScrollReveal'
 import Container from '../layout/Container'
 
 const contactLinks = [
-  { icon: Mail, label: 'Email', value: 'williamsvillavizar204@gmail.com', href: 'mailto:williamsvillavizar204@gmail.com' },
+  { icon: Mail, label: 'Email', value: 'williamsvillavizar@wilrd14.dev', href: 'mailto:williamsvillavizar@wilrd14.dev' },
   { icon: MapPin, label: 'Ubicación', valueKey: 'about.location', href: null },
   { icon: GithubIcon, label: 'GitHub', value: 'github.com/wilrd14', href: 'https://github.com/wilrd14' },
   { icon: LinkedinIcon, label: 'LinkedIn', value: 'linkedin.com/in/williams-rafael', href: 'https://www.linkedin.com/in/williams-rafael/' },
@@ -27,11 +27,12 @@ export default function Contact() {
     setStatus('loading')
 
     try {
-      await fetch('https://portfolio-contact.williamsvillavizar204.workers.dev', {
+      const response = await fetch('https://portfolio-contact.williamsvillavizar204.workers.dev', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       })
+      if (!response.ok) throw new Error('Contact form request failed')
       setStatus('success')
       setForm({ name: '', email: '', subject: '', message: '' })
     } catch {
