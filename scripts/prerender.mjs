@@ -1,6 +1,6 @@
 // Post-build: genera HTML estático por ruta (/, /projects/<slug>, /terms, /privacy, 404) y sitemap.xml.
-// Las páginas legales se escriben como dist/terms.html y dist/privacy.html (no como
-// terms/index.html): Cloudflare Pages responde 200 en /terms y /privacy, sin 308 a la barra final.
+// Cada ruta se escribe como archivo plano (dist/terms.html, dist/projects/<slug>.html), no como
+// <ruta>/index.html: así Cloudflare Pages responde 200 en la URL canónica, sin 308 a la barra final.
 // El texto legal va visible en el HTML para que el crawler de TikTok lo lea sin JavaScript.
 import { readFile, writeFile, mkdir, readdir, stat } from 'node:fs/promises'
 import { execSync } from 'node:child_process'
@@ -115,7 +115,7 @@ const write = async (rel, content) => {
 
 await write('index.html', render(homeMeta(seo, 'es'), homeJsonLd(seo, es.services.items, projects), homeBody()))
 for (const p of projects) {
-  await write(`projects/${p.slug}/index.html`, render(projectMeta(seo, p), projectJsonLd(seo, p), projectBody(p)))
+  await write(`projects/${p.slug}.html`, render(projectMeta(seo, p), projectJsonLd(seo, p), projectBody(p)))
 }
 
 // Archivos planos a propósito. dist/terms/index.html haría que /terms responda 308 hacia /terms/.
@@ -164,6 +164,11 @@ for (const [id, page] of Object.entries(seo.legal)) {
   if (!(await exists(join(dist, page.file)))) throw new Error(`No se escribió dist/${page.file}`)
   if (await exists(join(dist, id, 'index.html'))) {
     throw new Error(`dist/${id}/index.html no debe existir: Cloudflare Pages redirigiría /${id} a /${id}/ con 308`)
+  }
+}
+for (const p of projects) {
+  if (await exists(join(dist, 'projects', p.slug, 'index.html'))) {
+    throw new Error(`dist/projects/${p.slug}/index.html no debe existir: Cloudflare Pages redirigiría a la barra final con 308`)
   }
 }
 
