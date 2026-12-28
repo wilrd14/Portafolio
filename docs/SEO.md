@@ -8,7 +8,7 @@ Nadie puede garantizar aparecer primero ni "recomendado en cada búsqueda". Lo t
 |------|---------|
 | `index.html` | Título y descripción en español con keywords reales (desarrollador web, Santo Domingo, República Dominicana, React, tiendas online), canonical, `lang="es-DO"`, robots, Open Graph, Twitter Cards, `og-image.png` (1200x630, ya existía), manifest y favicons. |
 | Metadatos por ruta | `src/seo/` (`seo.json`, `meta.js`, `useSeo.js`). El mismo código genera los metadatos en el build y los actualiza en el navegador al navegar. Se quitó `react-helmet-async`. |
-| Prerender | `scripts/prerender.mjs` corre tras `vite build` y genera `dist/index.html`, `dist/projects/<slug>/index.html` (7 proyectos), `dist/terms.html`, `dist/privacy.html` y `dist/404.html`. Home y proyectos llevan un resumen del contenido. Terms y Privacy llevan el texto legal completo en inglés, visible en el HTML (sin recorte de 1 px) para que un crawler lo lea sin JavaScript. Esos dos archivos son planos a propósito: `terms/index.html` haría que Cloudflare Pages responda 308 de `/terms` a `/terms/`. |
+| Prerender | `scripts/prerender.mjs` corre tras `vite build` y genera `dist/index.html`, `dist/projects/<slug>.html` (8 proyectos), `dist/terms.html`, `dist/privacy.html` y `dist/404.html`. Home y proyectos llevan un resumen del contenido. Terms y Privacy llevan el texto legal completo en inglés, visible en el HTML (sin recorte de 1 px) para que un crawler lo lea sin JavaScript. Terms, Privacy y los proyectos son archivos planos a propósito: `<ruta>/index.html` haría que Cloudflare Pages responda 308 hacia la barra final, y Google no indexaría la URL canónica ("Página con redirección"). |
 | JSON-LD | Home: `WebSite`, `Person`, `ProfessionalService` (areaServed RD y Santo Domingo, servicios como `OfferCatalog`, `sameAs` con GitHub y LinkedIn) e `ItemList` de proyectos. Cada proyecto: `SoftwareApplication` + `BreadcrumbList`. Solo datos que ya existían en el repo. |
 | 404 real | Se eliminó `_redirects` (`/* /index.html 200`). Cloudflare Pages ahora responde 404 con `404.html` (`noindex`) a rutas inexistentes. Nuevo `pages/NotFound.jsx` para rutas desconocidas. |
 | `robots.txt` y `sitemap.xml` | Robots permite todo, bloquea `/admin/` y apunta al sitemap. El sitemap se genera en cada build con las rutas reales (home, `/terms`, `/privacy` y proyectos de `projects.json`) y `lastmod` de la fecha del último commit. |
@@ -34,7 +34,7 @@ Notas técnicas y límites:
 4. Alternativa (propiedad "Prefijo de URL" `https://wilrd14.dev/`): añade `<meta name="google-site-verification" content="CODIGO" />` en el `<head>` de `index.html` (el script de prerender lo conserva en todas las páginas) o sube el archivo HTML de verificación a `public/`.
 
 ### 2. Enviar el sitemap
-Search Console > **Sitemaps** > escribe `sitemap.xml` > Enviar. Debe decir "Correcto" con 10 URLs (home, terms, privacy y 7 proyectos). Tras desplegar, comprueba que https://wilrd14.dev/sitemap.xml, https://wilrd14.dev/terms y https://wilrd14.dev/privacy cargan con 200 y sin redirección a la barra final.
+Search Console > **Sitemaps** > escribe `sitemap.xml` > Enviar. Debe decir "Correcto" con 11 URLs (home, terms, privacy y 8 proyectos). Tras desplegar, comprueba que https://wilrd14.dev/sitemap.xml, https://wilrd14.dev/terms y https://wilrd14.dev/privacy cargan con 200 y sin redirección a la barra final.
 
 ### 3. Solicitar indexación
 Search Console > barra superior "Inspeccionar cualquier URL" > pega `https://wilrd14.dev/` > "Solicitar indexación". Repite con `https://wilrd14.dev/projects/wtech-store` y los demás proyectos. Hay un cupo diario pequeño; no hace falta repetirlo.
@@ -75,4 +75,4 @@ Google posiciona páginas, no promesas. Lo que más ayudaría: una página o sec
 npm run build      # vite build + prerender + sitemap
 npm run preview    # revisa dist/ en http://localhost:4173
 ```
-Revisa `dist/projects/jarvis/index.html` (title, canonical, JSON-LD), `dist/terms.html`, `dist/privacy.html`, `dist/sitemap.xml` y `dist/404.html`. No debe existir `dist/terms/index.html` ni `dist/privacy/index.html`.
+Revisa `dist/projects/jarvis.html` (title, canonical, JSON-LD), `dist/terms.html`, `dist/privacy.html`, `dist/sitemap.xml` y `dist/404.html`. No debe existir `dist/terms/index.html`, `dist/privacy/index.html` ni `dist/projects/<slug>/index.html`.
